@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tasks</title>
+</head>
+<body>
+  <h1>Tasks</h1>
+  <form id="form">
+    <input id="title" aria-label="New task" placeholder="New task">
+    <button id="add">Add</button>
+  </form>
+  <p id="error" role="alert"></p>
+  <ul id="tasks"></ul>
+
+  <script>
+    const input = document.getElementById("title");
+    const error = document.getElementById("error");
+
+    function show(tasks) {
+      document.getElementById("tasks").replaceChildren(...tasks.map((task) => {
+        const item = document.createElement("li");
+        item.textContent = task;
+        return item;
+      }));
+    }
+
+    document.getElementById("form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const response = await fetch("/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: input.value }),
+      });
+      const data = await response.json();
+      error.textContent = response.ok ? "" : data.error;
+      if (response.ok) {
+        input.value = "";
+        show(data);
+      }
+    });
+
+    fetch("/api/tasks").then((response) => response.json()).then(show);
+  </script>
+</body>
+</html>
