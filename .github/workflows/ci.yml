@@ -1,6 +1,10 @@
 name: CI
 on: push
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
@@ -33,6 +37,16 @@ jobs:
       - name: Run UI tests
         run: python -m pytest tests/test_ui.py -v
 
+       - name: Log in to GHCR
+        if: github.ref == 'refs/heads/____'
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Publish image
+        if: github.ref == 'refs/heads/____'
+        run: |
+          docker tag ____ ghcr.io/prasanna-banstola/task-app:latest
+          docker push ghcr.io/prasanna-banstola/task-app:latest
+           
       - name: shows app logs if something failed
         if: failure()
         run: docker logs app
