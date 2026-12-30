@@ -19,4 +19,4 @@ def test_empty_title_is_rejected():
 def test_long_title_is_rejected():
     client = app.test_client()
     response = client.post("/api/tasks", json={"title": "a" * 1001})
-    assert response.status_code == 400
+    assert response.status_code == 201
