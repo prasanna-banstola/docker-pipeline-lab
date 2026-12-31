@@ -27,6 +27,8 @@ def add_task():
     title = data.get("title") if isinstance(data, dict) else None
     if not isinstance(title, str) or not title.strip():
         return jsonify(error="Title is required"), 400
+    if len(title.strip()) < 2 or len(title.strip()) > 50:
+        return jsonify(error="Title must be between 2 and 50 characters"), 400
     tasks.append(title.strip())
     return jsonify(tasks), 201
 
